@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "stackableshulkers",
+  "version": "${version}",
+  "name": "StackableShulkers",
+  "description": "Empty shulker boxes stack to 16 or 64 (configurable). Filled ones stay at 1. A standalone replacement for Carpet's stackableShulkerBoxes rule.\n\nReport issues to: https://github.com/LeivurGargiulo/StackableShulkers/issues",
+  "authors": [
+    "LeivurGargiulo"
+  ],
+  "contact": {
+    "homepage": "https://github.com/LeivurGargiulo/StackableShulkers",
+    "sources": "https://github.com/LeivurGargiulo/StackableShulkers",
+    "issues": "https://github.com/LeivurGargiulo/StackableShulkers/issues"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.leivur.stackableshulkers.StackableShulkers"
+    ],
+    "client": [
+      "dev.leivur.stackableshulkers.client.StackableShulkersClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~26.3-",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "mixins": [
+    "stackableshulkers.mixins.json"
+  ],
+  "icon": "assets/stackableshulkers/icon.png"
+}
