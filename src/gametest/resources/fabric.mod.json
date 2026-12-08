@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "environment": "*",
   "entrypoints": {
-    "main": ["dev.lumenmc.stackableshulkers.gametest.ServerTest"]
+    "main": ["dev.lumenmc.stackableshulkers.gametest.ServerTest", "dev.lumenmc.stackableshulkers.gametest.MigrationTest"]
   },
   "depends": {"lumenstackableshulkers": "*"}
 }

@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 public class LumenStackableShulkersClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        if (dev.lumenmc.stackableshulkers.Conflict.oldPresent()) return;
         ClientPlayNetworking.registerGlobalReceiver(SizeInfo.TYPE, (payload, context) ->
                 context.client().execute(() -> Config.setRemote(payload.size())));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> Config.setRemote(-1));

@@ -8,7 +8,12 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** config/lumenstackableshulkers.json (migrated once from stackableshulkers.json): {"stackSize": 16}. Allowed values are the presets 1 (vanilla), 16 and 64. */
+/**
+ * config/lumenstackableshulkers.json (migrated once from stackableshulkers.json): {"stackSize": 16}.
+ * Allowed values are the presets 1 (vanilla), 16 and 64. Anything else is snapped to the nearest preset:
+ * 0 or negative gives 1, above 64 gives 64, 2-8 gives 1, 9-39 gives 16, 40-99 gives 64. The result is never below 1.
+ * A file that cannot be parsed (broken JSON, text instead of a number, empty) is ignored and left untouched, and the default 16 is used.
+ */
 public final class Config {
     public static final int[] PRESETS = {1, 16, 64};
     public static final int DEFAULT = 16;
@@ -27,7 +32,7 @@ public final class Config {
     /** Snaps any number to the nearest preset (ties go up). */
     public static int snap(int value) {
         int best = PRESETS[0];
-        for (int p : PRESETS) if (Math.abs(p - value) <= Math.abs(best - value)) best = p;
+        for (int p : PRESETS) if (Math.abs((long) p - value) <= Math.abs((long) best - value)) best = p;
         return best;
     }
 
@@ -62,6 +67,21 @@ public final class Config {
         if (Files.exists(old) && !Files.exists(now)) Files.copy(old, now);
     }
 
+    /** Parses a config file body. Returns the snapped size, or -1 when the text is not usable (caller keeps its default). */
+    static int parse(String text) {
+        try {
+            Config read = GSON.fromJson(text, Config.class);
+            if (read == null) return -1;
+            int snapped = snap(read.stackSize);
+            if (snapped != read.stackSize) {
+                LumenStackableShulkers.LOGGER.warn("stackSize {} is not one of 1, 16, 64; using {}", read.stackSize, snapped);
+            }
+            return snapped;
+        } catch (RuntimeException e) {
+            return -1;
+        }
+    }
+
     public static void load() {
         Path file = file();
         try {
@@ -71,15 +91,28 @@ public final class Config {
         }
         try {
             if (Files.exists(file)) {
-                Config read = GSON.fromJson(Files.readString(file), Config.class);
-                if (read != null) local = snap(read.stackSize);
+                int v = parse(Files.readString(file));
+                if (v < 0) {
+                    LumenStackableShulkers.LOGGER.error("Could not read {} (invalid JSON or stackSize), using {} and NOT rewriting the file", file, local);
+                    warnIfSmall();
+                    return;
+                }
+                local = v;
             }
-        } catch (IOException | RuntimeException e) {
+        } catch (IOException e) {
             LumenStackableShulkers.LOGGER.error("Could not read {}, using {} and NOT rewriting the file", file, local, e);
             return;
         }
         FILE.stackSize = local;
         save();
+        warnIfSmall();
+    }
+
+    private static void warnIfSmall() {
+        if (local < PRESETS[PRESETS.length - 1]) {
+            LumenStackableShulkers.LOGGER.warn("stackSize is {}. Stacks of empty shulker boxes bigger than {} that are already saved in the world are NOT trimmed by this mod, "
+                    + "but they cannot be merged or refilled normally. NEVER start the server without this mod while such stacks exist: vanilla keeps 1 per slot.", local, local);
+        }
     }
 
     private static void save() {

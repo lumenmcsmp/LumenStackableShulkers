@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1
+- Fix: ender chests trimmed empty-shulker stacks to the configured size when loading (vanilla `setItem` limit), deleting shulkers whenever the size was smaller than the saved stacks. Saved counts are now kept. Chests and player inventories were already safe.
+- Fix: `snap` overflowed for `Integer.MIN_VALUE` (gave 64); unparsable configs are ignored without rewriting them.
+- If the old `stackableshulkers` jar is also installed, log an ERROR and disable this mod (no mixins, commands or network) instead of applying a duplicate override.
+- WARN at startup when `stackSize` is below 64 (existing bigger stacks are not trimmed).
+- Tests: config edge cases, old-mod detection, multi-restart migration test (chest, ender chest, player inventory at 64/16/1), coexistence test, modless-client decode check.
+
 ## 0.2.0
 - Renamed from StackableShulkers: mod id `lumenstackableshulkers`, jar `lumenstackableshulkers-0.2.0+26.3.jar`, command `/lumenstackableshulkers` (the old `/stackableshulkers` still works), config `config/lumenstackableshulkers.json`.
 - The old `config/stackableshulkers.json` is copied once on first start (the old file is left in place).

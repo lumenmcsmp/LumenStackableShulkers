@@ -18,6 +18,10 @@ public class LumenStackableShulkers implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        if (Conflict.oldPresent()) {
+            LOGGER.error(Conflict.MESSAGE);
+            return;
+        }
         Config.load();
         LOGGER.info("LumenStackableShulkers: empty shulker boxes stack to {}", Config.localSize());
         PayloadTypeRegistry.clientboundPlay().register(SizeInfo.TYPE, SizeInfo.CODEC);

@@ -64,6 +64,13 @@ public class ServerTest implements ModInitializer {
         check(empty.getMaxStackSize() == 64, "x64 preset");
         Config.setLocal(1);
         check(empty.getMaxStackSize() == 1, "x1 = vanilla");
+        // A client WITHOUT the mod computes max 1 but must still decode an over-stacked slot packet (no disconnect).
+        Config.setLocal(64);
+        var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), server.registryAccess());
+        ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, new ItemStack(Items.SHULKER_BOX, 64));
+        Config.setLocal(1); // stand-in for the modless client's view
+        ItemStack decoded = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
+        check(decoded.getCount() == 64 && decoded.getMaxStackSize() == 1, "modless client decodes a 64 shulker stack without error (count " + decoded.getCount() + ")");
         Config.setLocal(16);
 
         // Container insertion honours the limit (a 20-stack is not a legal stack at x16, so add 12 + 8).

@@ -1,3 +1,6 @@
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+
 plugins {
     id("net.fabricmc.fabric-loom") version "1.14-SNAPSHOT"
     `maven-publish`
@@ -53,6 +56,70 @@ loom {
     }
 }
 
+// Migration test: one world, several server runs (see MigrationTest). Test port 25813, never the default.
+val migrationDir = layout.buildDirectory.dir("migration-run")
+val migrationPhases = listOf("Write", "Read64", "Read16", "Read1", "Final")
+migrationPhases.forEach { ph ->
+    loom.runs.create("migration$ph") {
+        server()
+        name = "Migration $ph"
+        runDir = "build/migration-run"
+        source(sourceSets["gametest"])
+        property("lumenstackableshulkers.phase", if (ph == "Final") "final" else ph.lowercase())
+        ideConfigGenerated(false)
+    }
+}
+tasks.register("prepareMigrationTest") {
+    doFirst {
+        val d = migrationDir.get().asFile
+        d.deleteRecursively()
+        d.mkdirs()
+        File(d, "eula.txt").writeText("eula=true\n")
+        File(d, "server.properties").writeText(
+            "online-mode=false\nserver-port=25813\nlevel-type=minecraft\\:flat\nspawn-protection=0\nview-distance=4\n" +
+            "simulation-distance=4\nspawn-monsters=false\nspawn-animals=false\ngenerate-structures=false\n" +
+            "level-name=world\nmax-tick-time=-1\n")
+        File(d, "config").mkdirs()
+        File(d, "config/stackableshulkers.json").writeText("{\"stackSize\": 64}")
+    }
+}
+val configFor = mapOf("Read16" to "{\"stackSize\": 16}", "Read1" to "{\"stackSize\": 1}", "Final" to "{\"stackSize\": 64}")
+migrationPhases.forEachIndexed { idx, ph ->
+    tasks.matching { it.name == "runMigration$ph" }.configureEach {
+        if (idx == 0) dependsOn("prepareMigrationTest") else mustRunAfter("runMigration${migrationPhases[idx - 1]}")
+        configFor[ph]?.let { cfg -> doFirst { File(migrationDir.get().asFile, "config/lumenstackableshulkers.json").writeText(cfg) } }
+    }
+}
+tasks.register("runMigrationTest") {
+    migrationPhases.forEach { dependsOn("runMigration$it") }
+}
+
+// Coexistence test: a stand-in jar with the OLD mod id (no mixins) sits in mods/; this mod must disable itself, not crash.
+val conflictDir = layout.buildDirectory.dir("conflict-run")
+loom.runs.create("conflict") {
+    server()
+    name = "Conflict"
+    runDir = "build/conflict-run"
+    source(sourceSets["gametest"])
+    property("lumenstackableshulkers.phase", "conflict")
+    ideConfigGenerated(false)
+}
+tasks.matching { it.name == "runConflict" }.configureEach {
+    doFirst {
+        val d = conflictDir.get().asFile
+        d.deleteRecursively()
+        File(d, "mods").mkdirs()
+        File(d, "eula.txt").writeText("eula=true\n")
+        File(d, "server.properties").writeText("online-mode=false\nserver-port=25813\nlevel-type=minecraft\\:flat\nview-distance=4\nsimulation-distance=4\nmax-tick-time=-1\n")
+        val jar = File(d, "mods/stackableshulkers-standin.jar")
+        ZipOutputStream(jar.outputStream()).use { z ->
+            z.putNextEntry(ZipEntry("fabric.mod.json"))
+            z.write("{\"schemaVersion\":1,\"id\":\"stackableshulkers\",\"version\":\"0.1.1+26.3\",\"name\":\"old stand-in\"}".toByteArray())
+            z.closeEntry()
+        }
+    }
+}
+
 // Headless dedicated-server test: real tick loop, exits non-zero on failure.
 tasks.register("prepareServerTest") {
     val dir = layout.buildDirectory.dir("servertest-run")
@@ -63,7 +130,7 @@ tasks.register("prepareServerTest") {
         File(d, "server.properties").writeText(
             "online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\nview-distance=4\n" +
             "simulation-distance=4\nspawn-monsters=false\nspawn-animals=false\ngenerate-structures=false\n" +
-            "level-name=world\nmax-tick-time=-1\n")
+            "level-name=world\nmax-tick-time=-1\nserver-port=25813\n")
         File(d, "world").deleteRecursively()
         File(d, "config").deleteRecursively()
     }
