@@ -25,7 +25,7 @@ If `config/lumenstackableshulkers.json` does not exist but `config/stackableshul
 
 ### Existing stacks and what NOT to do
 - **Never start the server without this mod while empty-shulker stacks exist.** Vanilla caps a shulker stack at 1. Tested: ender chest contents are trimmed to the cap on load (the extra shulkers are deleted). Chests and inventories kept the counts on load in the test, but over-stacks are unsupported by vanilla logic, so treat it as data loss.
-- **A smaller `stackSize` than the stacks already saved does not trim them.** The mod keeps the saved count in chests, player inventories and ender chests (it patches the ender chest load, which vanilla trims), and logs a WARN at startup whenever `stackSize` is below 64. Such stacks cannot be merged or topped up until you split them. Lowering with `/lumenstackableshulkers set` prints the same warning.
+- **A smaller `stackSize` than the stacks already saved does not trim them.** The mod keeps the saved count wherever vanilla would trim it (ender chests, donkeys and llamas, shelves, hoppers picking up a dropped stack, backpacks and other `minecraft:container` items), and logs a WARN at startup whenever `stackSize` is below 64. Such stacks cannot be merged or topped up until you split them. Lowering with `/lumenstackableshulkers set` prints the same warning.
 - Verified by `./gradlew runMigrationTest`: stacks of 64, 16 and 37 in a chest, an ender chest and a player inventory survive restarts at sizes 64, 16, 1 and back to 64.
 
 ### Clients without the mod

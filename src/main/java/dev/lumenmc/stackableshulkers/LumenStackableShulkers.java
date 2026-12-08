@@ -44,7 +44,7 @@ public class LumenStackableShulkers implements ModInitializer {
                                     broadcast(ctx.getSource().getServer());
                                     ctx.getSource().sendSuccess(() -> Component.literal(
                                             "Empty shulker boxes now stack to " + v + (v != wanted ? " (allowed: 1, 16, 64)." : ".")
-                                            + (v < old ? " Warning: stacks already bigger than " + v + " may be lost when they next load." : "")), true);
+                                            + (v < old ? " Stacks already bigger than " + v + " are kept, but cannot be topped up. Never remove the mod while they exist." : "")), true);
                                     return v;
                                 }))));
                     dispatcher.register(Commands.literal("stackableshulkers").redirect(root)); // old name

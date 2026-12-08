@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2
+- Fix: an item holding stacked empty shulkers in `minecraft:container` (a backpack, a block picked with its data) was deleted whole when it was loaded from inside another container item, at any `stackSize`.
+- Fix: with a `stackSize` smaller than saved stacks, those stacks were still deleted or trimmed inside container items (backpacks), donkey/llama/allay inventories, shelves, and when a hopper picked up a dropped stack. Empty shulker stacks are now never trimmed.
+- The `/lumenstackableshulkers set` warning no longer says bigger stacks may be lost.
+
 ## 0.2.1
 - Fix: ender chests trimmed empty-shulker stacks to the configured size when loading (vanilla `setItem` limit), deleting shulkers whenever the size was smaller than the saved stacks. Saved counts are now kept. Chests and player inventories were already safe.
 - Fix: `snap` overflowed for `Integer.MIN_VALUE` (gave 64); unparsable configs are ignored without rewriting them.

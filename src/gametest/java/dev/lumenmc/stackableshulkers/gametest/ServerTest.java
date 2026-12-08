@@ -99,5 +99,93 @@ public class ServerTest implements ModInitializer {
         boolean all = true;
         for (var item : Items.DYED_SHULKER_BOX.asList()) all &= new ItemStack(item).getMaxStackSize() == 16;
         check(Items.DYED_SHULKER_BOX.asList().size() == 16 && all, "all 16 dyed shulker boxes stack to 16");
+
+        overStacksSurvive(server);
+        containerContentsSurvive(server);
+        oneAtATime(server);
+    }
+
+    private static ItemStack boxes(int n) {
+        return new ItemStack(Items.SHULKER_BOX, n);
+    }
+
+    /** Stacks saved under a bigger stackSize must never be trimmed, whatever container receives them whole. */
+    private void overStacksSurvive(MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        Config.setLocal(16);
+
+        SimpleContainer simple = new SimpleContainer(1); // donkey/llama chests load with this setItem
+        simple.setItem(0, boxes(64));
+        check(simple.getItem(0).getCount() == 64, "SimpleContainer keeps an over-stack of 64 (" + simple.getItem(0).getCount() + ")");
+
+        SimpleContainer allay = new SimpleContainer(1);
+        ItemStack left = allay.addItem(boxes(64));
+        check(allay.getItem(0).getCount() + left.getCount() == 64, "addItem loses nothing (" + allay.getItem(0).getCount() + " + " + left.getCount() + ")");
+
+        net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(8, 100, 8);
+        level.getChunk(pos);
+        level.setBlock(pos, net.minecraft.world.level.block.Blocks.HOPPER.defaultBlockState(), 3);
+        var hopper = (net.minecraft.world.level.block.entity.HopperBlockEntity) level.getBlockEntity(pos);
+        ItemEntity drop = new ItemEntity(level, 8.5, 101, 8.5, boxes(64));
+        net.minecraft.world.level.block.entity.HopperBlockEntity.addItem(hopper, drop);
+        int inside = hopper.getItem(0).getCount() + (drop.isRemoved() ? 0 : drop.getItem().getCount());
+        check(inside == 64, "hopper picking up a dropped over-stack loses nothing (" + inside + ")");
+        hopper.clearContent();
+
+        level.setBlock(pos, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 3);
+        var chest = (net.minecraft.world.level.block.entity.ChestBlockEntity) level.getBlockEntity(pos);
+        chest.setItem(0, boxes(64));
+        check(chest.getItem(0).getCount() == 64, "block container setItem keeps 64 (" + chest.getItem(0).getCount() + ")");
+        chest.clearContent();
+
+        ItemStack dirt = new ItemStack(Items.DIRT, 90);
+        simple.setItem(0, dirt);
+        check(dirt.getCount() == 64, "other items are still trimmed by vanilla");
+    }
+
+    /** minecraft:container (backpacks, picked-up block entities) with stacked empty shulkers, through the save codec. */
+    private void containerContentsSurvive(MinecraftServer server) {
+        var ops = server.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+        for (int[] c : new int[][] {{16, 16}, {64, 64}, {16, 64}, {1, 16}}) { // {stackSize, saved count}
+            Config.setLocal(c[0]);
+            ItemStack backpack = new ItemStack(Items.CHEST);
+            backpack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(boxes(c[1]))));
+            var tag = ItemStack.CODEC.encodeStart(ops, backpack).getOrThrow();
+            ItemStack loaded = ItemStack.CODEC.parse(ops, tag).getOrThrow();
+            var out = net.minecraft.core.NonNullList.withSize(27, ItemStack.EMPTY);
+            loaded.get(DataComponents.CONTAINER).copyInto(out);
+            check(out.get(0).getCount() == c[1], "size " + c[0] + ": container keeps " + c[1] + " shulkers after reload (" + out.get(0).getCount() + ")");
+
+            // the backpack itself stored inside another container item
+            var outer = ItemContainerContents.fromItems(List.of(loaded));
+            var out2 = net.minecraft.core.NonNullList.withSize(27, ItemStack.EMPTY);
+            outer.copyInto(out2);
+            check(!out2.get(0).isEmpty(), "size " + c[0] + ": container item holding " + c[1] + " shulkers survives inside another container");
+        }
+        Config.setLocal(16);
+        ItemStack filled = boxes(2);
+        filled.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIRT))));
+        var bad = net.minecraft.core.NonNullList.withSize(27, ItemStack.EMPTY);
+        ItemContainerContents.fromItems(List.of(filled)).copyInto(bad);
+        check(bad.get(0).isEmpty(), "filled shulkers stacked by hand are still rejected like vanilla");
+    }
+
+    /** Dispenser placing and cauldron washing take exactly one from a stack. */
+    private void oneAtATime(MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        Config.setLocal(64);
+        net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(8, 110, 8);
+        level.getChunk(pos);
+        var state = net.minecraft.world.level.block.Blocks.DISPENSER.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.DispenserBlock.FACING, net.minecraft.core.Direction.EAST);
+        level.setBlock(pos, state, 3);
+        var be = (net.minecraft.world.level.block.entity.DispenserBlockEntity) level.getBlockEntity(pos);
+        ItemStack stack = boxes(64);
+        ItemStack after = new net.minecraft.core.dispenser.ShulkerBoxDispenseBehavior()
+                .dispense(new net.minecraft.core.dispenser.BlockSource(level, pos, state, be), stack);
+        boolean placed = level.getBlockState(pos.east()).getBlock() instanceof net.minecraft.world.level.block.ShulkerBoxBlock;
+        check(placed && after.getCount() == 63, "dispenser places one shulker and keeps 63 (" + after.getCount() + ")");
+        level.setBlock(pos.east(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        Config.setLocal(16);
     }
 }

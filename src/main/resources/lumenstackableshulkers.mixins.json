@@ -4,8 +4,8 @@
   "plugin": "dev.lumenmc.stackableshulkers.mixin.LumenMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "EnderChestLoadMixin",
-    "ItemStackMixin"
+    "ItemStackMixin",
+    "ItemStackTemplateMixin"
   ],
   "injectors": {
     "defaultRequire": 1
