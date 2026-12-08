@@ -1,6 +1,6 @@
-package dev.leivur.stackableshulkers.gametest;
+package dev.lumenmc.stackableshulkers.gametest;
 
-import dev.leivur.stackableshulkers.Config;
+import dev.lumenmc.stackableshulkers.Config;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.component.DataComponents;
@@ -21,7 +21,7 @@ public class ServerTest implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        if (!Boolean.getBoolean("stackableshulkers.servertest")) return;
+        if (!Boolean.getBoolean("lumenstackableshulkers.servertest")) return;
         ServerTickEvents.END_SERVER_TICK.register(this::tick);
     }
 

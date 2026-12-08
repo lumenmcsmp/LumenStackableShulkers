@@ -1,7 +1,7 @@
-package dev.leivur.stackableshulkers;
+package dev.lumenmc.stackableshulkers;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
-import dev.leivur.stackableshulkers.net.SizeInfo;
+import dev.lumenmc.stackableshulkers.net.SizeInfo;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -12,19 +12,19 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
-public class StackableShulkers implements ModInitializer {
-    public static final String MOD_ID = "stackableshulkers";
+public class LumenStackableShulkers implements ModInitializer {
+    public static final String MOD_ID = "lumenstackableshulkers";
     public static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger(MOD_ID);
 
     @Override
     public void onInitialize() {
         Config.load();
-        LOGGER.info("StackableShulkers: empty shulker boxes stack to {}", Config.localSize());
+        LOGGER.info("LumenStackableShulkers: empty shulker boxes stack to {}", Config.localSize());
         PayloadTypeRegistry.clientboundPlay().register(SizeInfo.TYPE, SizeInfo.CODEC);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> send(handler.getPlayer()));
 
-        CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, environment) ->
-                dispatcher.register(Commands.literal("stackableshulkers")
+        CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, environment) -> {
+                    var root = dispatcher.register(Commands.literal("lumenstackableshulkers")
                         .then(Commands.literal("get").executes(ctx -> {
                             int v = Config.localSize();
                             ctx.getSource().sendSuccess(() -> Component.literal("Empty shulker boxes stack to " + v + "."), false);
@@ -42,7 +42,9 @@ public class StackableShulkers implements ModInitializer {
                                             "Empty shulker boxes now stack to " + v + (v != wanted ? " (allowed: 1, 16, 64)." : ".")
                                             + (v < old ? " Warning: stacks already bigger than " + v + " may be lost when they next load." : "")), true);
                                     return v;
-                                })))));
+                                }))));
+                    dispatcher.register(Commands.literal("stackableshulkers").redirect(root)); // old name
+                });
     }
 
     public static void send(ServerPlayer player) {

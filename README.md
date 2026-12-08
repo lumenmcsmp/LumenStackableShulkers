@@ -1,6 +1,6 @@
-![StackableShulkers](docs/thumbnail.png)
+![LumenStackableShulkers](docs/thumbnail.png)
 
-# StackableShulkers
+# LumenStackableShulkers
 
 Empty shulker boxes stack to 16 or 64. Filled ones stay at 1. A standalone replacement for Carpet's `stackableShulkerBoxes` rule, for Fabric on Minecraft 26.3.
 
@@ -10,13 +10,13 @@ Empty shulker boxes stack to 16 or 64. Filled ones stay at 1. A standalone repla
 - Allowed sizes: `1` (vanilla), `16` (default) and `64`.
 
 ## Configuration
-`config/stackableshulkers.json` (server):
+`config/lumenstackableshulkers.json` (server):
 
 ```json
 { "stackSize": 16 }
 ```
 
-In game (ops): `/stackableshulkers get` and `/stackableshulkers set <1|16|64>`. Changes apply immediately and are sent to connected clients.
+In game (ops): `/lumenstackableshulkers get` and `/lumenstackableshulkers set <1|16|64>`. Changes apply immediately and are sent to connected clients.
 
 **Warning:** lowering the size (or removing the mod) can lose stacks that are already bigger than the new limit, because Minecraft refuses to load them. Empty the extras first.
 

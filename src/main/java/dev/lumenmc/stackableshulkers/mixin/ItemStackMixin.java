@@ -1,6 +1,6 @@
-package dev.leivur.stackableshulkers.mixin;
+package dev.lumenmc.stackableshulkers.mixin;
 
-import dev.leivur.stackableshulkers.Stacking;
+import dev.lumenmc.stackableshulkers.Stacking;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;

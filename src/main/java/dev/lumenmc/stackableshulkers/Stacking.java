@@ -1,4 +1,4 @@
-package dev.leivur.stackableshulkers;
+package dev.lumenmc.stackableshulkers;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.BlockItem;

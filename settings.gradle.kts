@@ -7,4 +7,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = "StackableShulkers"
+rootProject.name = "LumenStackableShulkers"

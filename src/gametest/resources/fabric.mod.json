@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "id": "stackableshulkers-gametest",
+  "id": "lumenstackableshulkers-gametest",
   "version": "1.0.0",
   "environment": "*",
   "entrypoints": {
-    "main": ["dev.leivur.stackableshulkers.gametest.ServerTest"]
+    "main": ["dev.lumenmc.stackableshulkers.gametest.ServerTest"]
   },
-  "depends": {"stackableshulkers": "*"}
+  "depends": {"lumenstackableshulkers": "*"}
 }

@@ -1,4 +1,4 @@
-package dev.leivur.stackableshulkers;
+package dev.lumenmc.stackableshulkers;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -8,7 +8,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** config/stackableshulkers.json: {"stackSize": 16}. Allowed values are the presets 1 (vanilla), 16 and 64. */
+/** config/lumenstackableshulkers.json (migrated once from stackableshulkers.json): {"stackSize": 16}. Allowed values are the presets 1 (vanilla), 16 and 64. */
 public final class Config {
     public static final int[] PRESETS = {1, 16, 64};
     public static final int DEFAULT = 16;
@@ -52,18 +52,30 @@ public final class Config {
     }
 
     private static Path file() {
-        return FabricLoader.getInstance().getConfigDir().resolve("stackableshulkers.json");
+        return FabricLoader.getInstance().getConfigDir().resolve("lumenstackableshulkers.json");
+    }
+
+    /** One-time copy of the pre-rename config. Never deletes the old file; never overwrites a new one. */
+    static void migrateLegacy(Path dir) throws IOException {
+        Path old = dir.resolve("stackableshulkers.json");
+        Path now = dir.resolve("lumenstackableshulkers.json");
+        if (Files.exists(old) && !Files.exists(now)) Files.copy(old, now);
     }
 
     public static void load() {
         Path file = file();
+        try {
+            migrateLegacy(file.getParent());
+        } catch (IOException e) {
+            LumenStackableShulkers.LOGGER.error("Could not migrate the old stackableshulkers.json", e);
+        }
         try {
             if (Files.exists(file)) {
                 Config read = GSON.fromJson(Files.readString(file), Config.class);
                 if (read != null) local = snap(read.stackSize);
             }
         } catch (IOException | RuntimeException e) {
-            StackableShulkers.LOGGER.error("Could not read {}, using {} and NOT rewriting the file", file, local, e);
+            LumenStackableShulkers.LOGGER.error("Could not read {}, using {} and NOT rewriting the file", file, local, e);
             return;
         }
         FILE.stackSize = local;
@@ -75,7 +87,7 @@ public final class Config {
             Files.createDirectories(file().getParent());
             Files.writeString(file(), GSON.toJson(FILE));
         } catch (IOException e) {
-            StackableShulkers.LOGGER.error("Could not write {}", file(), e);
+            LumenStackableShulkers.LOGGER.error("Could not write {}", file(), e);
         }
     }
 }

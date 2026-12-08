@@ -3,9 +3,9 @@ plugins {
     `maven-publish`
 }
 
-group = "dev.leivur"
+group = "dev.lumenmc"
 version = "${property("mod.version")}+${property("deps.minecraft")}"
-base.archivesName = "stackableshulkers"
+base.archivesName = "lumenstackableshulkers"
 
 dependencies {
     minecraft("com.mojang:minecraft:${property("deps.minecraft")}")
@@ -21,7 +21,7 @@ tasks.test { useJUnitPlatform() }
 fabricApi {
     configureTests {
         createSourceSet = true
-        modId = "stackableshulkers-gametest"
+        modId = "lumenstackableshulkers-gametest"
         enableGameTests = false
         enableClientGameTests = false
         eula = true
@@ -47,7 +47,7 @@ loom {
             name = "Server test"
             runDir = "build/servertest-run"
             source(sourceSets["gametest"])
-            property("stackableshulkers.servertest", "true")
+            property("lumenstackableshulkers.servertest", "true")
             ideConfigGenerated(false)
         }
     }
