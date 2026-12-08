@@ -3,14 +3,14 @@
   "id": "lumenstackableshulkers",
   "version": "${version}",
   "name": "Lumen Stackable Shulkers",
-  "description": "Empty shulker boxes stack to 16 or 64 (configurable). Filled ones stay at 1. A standalone replacement for Carpet's stackableShulkerBoxes rule.\n\nReport issues to: https://github.com/lumenmcsmp/StackableShulkers/issues",
+  "description": "Empty shulker boxes stack to 16 or 64 (configurable). Filled ones stay at 1. A standalone replacement for Carpet's stackableShulkerBoxes rule.\n\nReport issues to: https://github.com/lumenmcsmp/LumenStackableShulkers/issues",
   "authors": [
     "LumenMC"
   ],
   "contact": {
-    "homepage": "https://github.com/lumenmcsmp/StackableShulkers",
-    "sources": "https://github.com/lumenmcsmp/StackableShulkers",
-    "issues": "https://github.com/lumenmcsmp/StackableShulkers/issues"
+    "homepage": "https://github.com/lumenmcsmp/LumenStackableShulkers",
+    "sources": "https://github.com/lumenmcsmp/LumenStackableShulkers",
+    "issues": "https://github.com/lumenmcsmp/LumenStackableShulkers/issues"
   },
   "license": "MIT",
   "environment": "*",

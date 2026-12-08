@@ -26,4 +26,4 @@ Required on **both client and server** (the client takes the value from the serv
 ## Building
 `./gradlew build` (jar in `build/libs/`), `./gradlew runServerTest` for the headless server test.
 
-MIT licensed. Report issues at https://github.com/lumenmcsmp/StackableShulkers/issues
+MIT licensed. Report issues at https://github.com/lumenmcsmp/LumenStackableShulkers/issues
