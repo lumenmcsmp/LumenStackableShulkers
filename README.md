@@ -29,12 +29,14 @@ If `config/lumenstackableshulkers.json` does not exist but `config/stackableshul
 - Verified by `./gradlew runMigrationTest`: stacks of 64, 16 and 37 in a chest, an ender chest and a player inventory survive restarts at sizes 64, 16, 1 and back to 64.
 
 ### Clients without the mod
-They are not disconnected: the packet only carries the item count, and the mod's own channel is simply never sent to them. They compute a max of 1, so they see oversized stacks, cannot merge them client-side, and may get "ghost" slot corrections from the server. Play is possible but confusing; install the mod on clients.
+They are not disconnected: the packet only carries the item count, and the mod's own channel is simply never sent to them. But they compute a max of 1, so **in chests and other containers a stack shows no number** (the client's own copy of the container cuts it to 1; the server still has all of them), they cannot merge stacks client-side and may get "ghost" slot corrections. The player's own inventory still shows the number. Install the mod on clients.
+
+With the mod installed, if some other mod removes the number of a stacked empty shulker in a container slot, this mod draws it.
 
 ## Installation
 Required on **both client and server** (the client takes the value from the server when it joins). Needs Fabric Loader 0.19.3+ and Fabric API. Remove Carpet's `stackableShulkerBoxes` rule when you install this.
 
 ## Building
-`./gradlew build` (jar in `build/libs/`), `./gradlew runServerTest` for the headless server test, `./gradlew runMigrationTest` for the multi-restart persistence test and `./gradlew runConflict` for the old-jar coexistence test (test port 25813).
+`./gradlew build` (jar in `build/libs/`), `./gradlew runServerTest` for the headless server test, `./gradlew runMigrationTest` for the multi-restart persistence test and `./gradlew runConflict` for the old-jar coexistence test (test port 25863).
 
 MIT licensed. Report issues at https://github.com/lumenmcsmp/LumenStackableShulkers/issues

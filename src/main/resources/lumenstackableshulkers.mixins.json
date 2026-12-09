@@ -7,6 +7,10 @@
     "ItemStackMixin",
     "ItemStackTemplateMixin"
   ],
+  "client": [
+    "client.ContainerScreenMixin",
+    "client.GuiGraphicsExtractorMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

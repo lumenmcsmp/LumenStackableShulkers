@@ -92,6 +92,10 @@ public class MigrationTest implements ModInitializer {
             check(FabricLoader.getInstance().isModLoaded("stackableshulkers"), "old mod id is loaded");
             check(dev.lumenmc.stackableshulkers.Conflict.oldPresent(), "Conflict detects the old mod");
             check(new ItemStack(Items.SHULKER_BOX, 1).getMaxStackSize() == 1, "our mixin is NOT applied (shulker max stays 1)");
+            // Without the mixins (a client without the mod): a chest slot cuts the stack to 1, so no number is drawn.
+            var vanilla = new net.minecraft.world.SimpleContainer(1);
+            vanilla.setItem(0, new ItemStack(Items.SHULKER_BOX, 16));
+            check(vanilla.getItem(0).getCount() == 1, "vanilla container view cuts 16 shulkers to 1 (" + vanilla.getItem(0).getCount() + ")");
             check(!Files.exists(FabricLoader.getInstance().getConfigDir().resolve("lumenstackableshulkers.json")), "no new config written while disabled");
             return;
         }

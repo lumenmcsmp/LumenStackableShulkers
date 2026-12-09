@@ -103,6 +103,19 @@ public class ServerTest implements ModInitializer {
         overStacksSurvive(server);
         containerContentsSurvive(server);
         oneAtATime(server);
+        chestViewKeepsTheNumber();
+    }
+
+    /** The client's side of an open chest is a ChestMenu over a SimpleContainer, filled with what the server sends. */
+    private void chestViewKeepsTheNumber() {
+        for (int known : new int[] {16, 1}) { // 1 = the client was not told the server's size
+            Config.setLocal(known);
+            var inventory = new net.minecraft.world.entity.player.Inventory(null, new net.minecraft.world.entity.EntityEquipment());
+            var menu = net.minecraft.world.inventory.ChestMenu.threeRows(1, inventory);
+            menu.getSlot(0).set(boxes(16));
+            check(menu.getSlot(0).getItem().getCount() == 16, "chest slot on a client knowing size " + known + " shows 16 (" + menu.getSlot(0).getItem().getCount() + ")");
+        }
+        Config.setLocal(16);
     }
 
     private static ItemStack boxes(int n) {

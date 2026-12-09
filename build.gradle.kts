@@ -16,10 +16,17 @@ dependencies {
     implementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric_api")}")
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
+    testImplementation("net.fabricmc:fabric-loader-junit:0.19.5")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
-tasks.test { useJUnitPlatform() }
+// Tests run inside a client-side Fabric class loader, so the client mixins are really applied (no window).
+tasks.test {
+    useJUnitPlatform()
+    systemProperty("fabric.side", "client")
+    workingDir = layout.buildDirectory.dir("junit-run").get().asFile
+    doFirst { workingDir.mkdirs() }
+}
 
 fabricApi {
     configureTests {
@@ -56,7 +63,7 @@ loom {
     }
 }
 
-// Migration test: one world, several server runs (see MigrationTest). Test port 25813, never the default.
+// Migration test: one world, several server runs (see MigrationTest). Test port 25863, never the default.
 val migrationDir = layout.buildDirectory.dir("migration-run")
 val migrationPhases = listOf("Write", "Read64", "Read16", "Read1", "Final")
 migrationPhases.forEach { ph ->
@@ -76,7 +83,7 @@ tasks.register("prepareMigrationTest") {
         d.mkdirs()
         File(d, "eula.txt").writeText("eula=true\n")
         File(d, "server.properties").writeText(
-            "online-mode=false\nserver-port=25813\nlevel-type=minecraft\\:flat\nspawn-protection=0\nview-distance=4\n" +
+            "online-mode=false\nserver-port=25863\nlevel-type=minecraft\\:flat\nspawn-protection=0\nview-distance=4\n" +
             "simulation-distance=4\nspawn-monsters=false\nspawn-animals=false\ngenerate-structures=false\n" +
             "level-name=world\nmax-tick-time=-1\n")
         File(d, "config").mkdirs()
@@ -110,7 +117,7 @@ tasks.matching { it.name == "runConflict" }.configureEach {
         d.deleteRecursively()
         File(d, "mods").mkdirs()
         File(d, "eula.txt").writeText("eula=true\n")
-        File(d, "server.properties").writeText("online-mode=false\nserver-port=25813\nlevel-type=minecraft\\:flat\nview-distance=4\nsimulation-distance=4\nmax-tick-time=-1\n")
+        File(d, "server.properties").writeText("online-mode=false\nserver-port=25863\nlevel-type=minecraft\\:flat\nview-distance=4\nsimulation-distance=4\nmax-tick-time=-1\n")
         val jar = File(d, "mods/stackableshulkers-standin.jar")
         ZipOutputStream(jar.outputStream()).use { z ->
             z.putNextEntry(ZipEntry("fabric.mod.json"))
@@ -130,7 +137,7 @@ tasks.register("prepareServerTest") {
         File(d, "server.properties").writeText(
             "online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\nview-distance=4\n" +
             "simulation-distance=4\nspawn-monsters=false\nspawn-animals=false\ngenerate-structures=false\n" +
-            "level-name=world\nmax-tick-time=-1\nserver-port=25813\n")
+            "level-name=world\nmax-tick-time=-1\nserver-port=25863\n")
         File(d, "world").deleteRecursively()
         File(d, "config").deleteRecursively()
     }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+- Client: if another mod removes the number of a stacked empty shulker in a container slot, it is drawn by this mod (never twice).
+- Documented why a chest slot shows no number: a client without this mod cuts the stack to 1 in its copy of the container. Install this version on the client.
+
 ## 0.2.2
 - Fix: an item holding stacked empty shulkers in `minecraft:container` (a backpack, a block picked with its data) was deleted whole when it was loaded from inside another container item, at any `stackSize`.
 - Fix: with a `stackSize` smaller than saved stacks, those stacks were still deleted or trimmed inside container items (backpacks), donkey/llama/allay inventories, shelves, and when a hopper picked up a dropped stack. Empty shulker stacks are now never trimmed.

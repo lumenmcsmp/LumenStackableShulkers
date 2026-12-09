@@ -1,0 +1,5 @@
+{
+  "modmenu.nameTranslation.lumenstackableshulkers": "Lumen Stackable Shulkers",
+  "modmenu.summaryTranslation.lumenstackableshulkers": "Empty shulker boxes stack to 16 or 64",
+  "modmenu.descriptionTranslation.lumenstackableshulkers": "Empty shulker boxes stack to 16 or 64 (configurable). Filled ones stay at 1."
+}
