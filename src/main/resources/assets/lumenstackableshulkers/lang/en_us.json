@@ -1,5 +1,9 @@
 {
   "modmenu.nameTranslation.lumenstackableshulkers": "Lumen Stackable Shulkers",
   "modmenu.summaryTranslation.lumenstackableshulkers": "Empty shulker boxes stack to 16 or 64",
-  "modmenu.descriptionTranslation.lumenstackableshulkers": "Empty shulker boxes stack to 16 or 64 (configurable). Filled ones stay at 1."
+  "modmenu.descriptionTranslation.lumenstackableshulkers": "Empty shulker boxes stack to 16 or 64 (configurable). Filled ones stay at 1.",
+  "lumenstackableshulkers.command.get": "Empty shulker boxes stack to %1$s.",
+  "lumenstackableshulkers.command.set": "Empty shulker boxes now stack to %1$s.",
+  "lumenstackableshulkers.command.allowed": " (allowed: 1, 16, 64)",
+  "lumenstackableshulkers.command.shrunk": " Stacks already bigger than %1$s are kept, but cannot be topped up. Never remove the mod while they exist."
 }

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.4
+- `/lumenstackableshulkers` replies in Spanish for es_* clients (resolved on the server).
+
 ## 0.2.3
 - Client: if another mod removes the number of a stacked empty shulker in a container slot, it is drawn by this mod (never twice).
 - Documented why a chest slot shows no number: a client without this mod cuts the stack to 1 in its copy of the container. Install this version on the client.

@@ -31,7 +31,7 @@ public class LumenStackableShulkers implements ModInitializer {
                     var root = dispatcher.register(Commands.literal("lumenstackableshulkers")
                         .then(Commands.literal("get").executes(ctx -> {
                             int v = Config.localSize();
-                            ctx.getSource().sendSuccess(() -> Component.literal("Empty shulker boxes stack to " + v + "."), false);
+                            ctx.getSource().sendSuccess(() -> Lang.msg(ctx.getSource(), "lumenstackableshulkers.command.get", v), false);
                             return v;
                         }))
                         .then(Commands.literal("set")
@@ -42,9 +42,9 @@ public class LumenStackableShulkers implements ModInitializer {
                                     int old = Config.localSize();
                                     Config.setLocal(v);
                                     broadcast(ctx.getSource().getServer());
-                                    ctx.getSource().sendSuccess(() -> Component.literal(
-                                            "Empty shulker boxes now stack to " + v + (v != wanted ? " (allowed: 1, 16, 64)." : ".")
-                                            + (v < old ? " Stacks already bigger than " + v + " are kept, but cannot be topped up. Never remove the mod while they exist." : "")), true);
+                                    ctx.getSource().sendSuccess(() -> Lang.msg(ctx.getSource(), "lumenstackableshulkers.command.set", v)
+                                            .append(v != wanted ? Lang.msg(ctx.getSource(), "lumenstackableshulkers.command.allowed") : Component.empty())
+                                            .append(v < old ? Lang.msg(ctx.getSource(), "lumenstackableshulkers.command.shrunk", v) : Component.empty()), true);
                                     return v;
                                 }))));
                     dispatcher.register(Commands.literal("stackableshulkers").redirect(root)); // old name

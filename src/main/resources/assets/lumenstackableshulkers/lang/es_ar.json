@@ -1,5 +1,9 @@
 {
   "modmenu.nameTranslation.lumenstackableshulkers": "Lumen Stackable Shulkers",
   "modmenu.summaryTranslation.lumenstackableshulkers": "Las cajas de shulker vacías se apilan de a 16 o 64",
-  "modmenu.descriptionTranslation.lumenstackableshulkers": "Las cajas de shulker vacías se apilan de a 16 o 64 (configurable). Las llenas siguen de a 1."
+  "modmenu.descriptionTranslation.lumenstackableshulkers": "Las cajas de shulker vacías se apilan de a 16 o 64 (configurable). Las llenas siguen de a 1.",
+  "lumenstackableshulkers.command.get": "Las cajas de shulker vacías se apilan de a %1$s.",
+  "lumenstackableshulkers.command.set": "Ahora las cajas de shulker vacías se apilan de a %1$s.",
+  "lumenstackableshulkers.command.allowed": " (permitidos: 1, 16, 64)",
+  "lumenstackableshulkers.command.shrunk": " Las pilas que ya superan %1$s se mantienen, pero no se les puede sumar. No saques el mod mientras existan."
 }
