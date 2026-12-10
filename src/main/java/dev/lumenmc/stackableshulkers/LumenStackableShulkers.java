@@ -47,7 +47,6 @@ public class LumenStackableShulkers implements ModInitializer {
                                             .append(v < old ? Lang.msg(ctx.getSource(), "lumenstackableshulkers.command.shrunk", v) : Component.empty()), true);
                                     return v;
                                 }))));
-                    dispatcher.register(Commands.literal("stackableshulkers").redirect(root)); // old name
                 });
     }
 

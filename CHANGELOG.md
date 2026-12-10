@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Every command now starts with `/lumen` (see the README); the old short names and aliases were removed.
+
 ## 0.2.4
 - `/lumenstackableshulkers` replies in Spanish for es_* clients (resolved on the server).
 
