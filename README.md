@@ -16,7 +16,7 @@ Empty shulker boxes stack to 16 or 64. Filled ones stay at 1. A standalone repla
 { "stackSize": 16 }
 ```
 
-In game (ops): `/lumenstackableshulkers get` and `/lumenstackableshulkers set <1|16|64>`. Changes apply immediately and are sent to connected clients.
+In game (ops): `/lumen shulkers get` and `/lumen shulkers set <1|16|64>`. Changes apply immediately and are sent to connected clients.
 
 Invalid values never crash and never go below 1: `0` or negative gives 1, `2`-`8` gives 1, `9`-`39` gives 16, `40` and up (including 100+) gives 64, and a warning is logged. A file that cannot be parsed at all (broken JSON, text, `20.5`, empty) is ignored, left untouched, and the default 16 is used (ERROR in the log).
 
@@ -25,7 +25,7 @@ If `config/lumenstackableshulkers.json` does not exist but `config/stackableshul
 
 ### Existing stacks and what NOT to do
 - **Never start the server without this mod while empty-shulker stacks exist.** Vanilla caps a shulker stack at 1. Tested: ender chest contents are trimmed to the cap on load (the extra shulkers are deleted). Chests and inventories kept the counts on load in the test, but over-stacks are unsupported by vanilla logic, so treat it as data loss.
-- **A smaller `stackSize` than the stacks already saved does not trim them.** The mod keeps the saved count wherever vanilla would trim it (ender chests, donkeys and llamas, shelves, hoppers picking up a dropped stack, backpacks and other `minecraft:container` items), and logs a WARN at startup whenever `stackSize` is below 64. Such stacks cannot be merged or topped up until you split them. Lowering with `/lumenstackableshulkers set` prints the same warning.
+- **A smaller `stackSize` than the stacks already saved does not trim them.** The mod keeps the saved count wherever vanilla would trim it (ender chests, donkeys and llamas, shelves, hoppers picking up a dropped stack, backpacks and other `minecraft:container` items), and logs a WARN at startup whenever `stackSize` is below 64. Such stacks cannot be merged or topped up until you split them. Lowering with `/lumen shulkers set` prints the same warning.
 - Verified by `./gradlew runMigrationTest`: stacks of 64, 16 and 37 in a chest, an ender chest and a player inventory survive restarts at sizes 64, 16, 1 and back to 64.
 
 ### Clients without the mod

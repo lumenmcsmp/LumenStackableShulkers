@@ -28,7 +28,7 @@ public class LumenStackableShulkers implements ModInitializer {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> send(handler.getPlayer()));
 
         CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, environment) -> {
-                    var root = dispatcher.register(Commands.literal("lumenstackableshulkers")
+                    var root = dispatcher.register(Commands.literal("lumen").then(Commands.literal("shulkers")
                         .then(Commands.literal("get").executes(ctx -> {
                             int v = Config.localSize();
                             ctx.getSource().sendSuccess(() -> Lang.msg(ctx.getSource(), "lumenstackableshulkers.command.get", v), false);
@@ -46,7 +46,7 @@ public class LumenStackableShulkers implements ModInitializer {
                                             .append(v != wanted ? Lang.msg(ctx.getSource(), "lumenstackableshulkers.command.allowed") : Component.empty())
                                             .append(v < old ? Lang.msg(ctx.getSource(), "lumenstackableshulkers.command.shrunk", v) : Component.empty()), true);
                                     return v;
-                                }))));
+                                })))));
                 });
     }
 
